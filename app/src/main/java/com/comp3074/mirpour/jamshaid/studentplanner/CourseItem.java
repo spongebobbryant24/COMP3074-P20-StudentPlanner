@@ -1,6 +1,11 @@
 package com.comp3074.mirpour.jamshaid.studentplanner;
 
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "courses")
 public class CourseItem {
+    @PrimaryKey(autoGenerate = true)
     public int id;
     public String name;
     public String day;

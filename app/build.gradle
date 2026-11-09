@@ -11,11 +11,17 @@ android {
         minSdk 24
         targetSdk 34
         versionCode 1
-        versionName '1.0-ui-prototype'
+        versionName '1.1-functional-room'
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+// Room persistence (Java annotation processor)
+dependencies {
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
 }

@@ -12,6 +12,8 @@ public abstract class BaseActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Initialize the Room data-access layer before any screen requests data.
+        PlannerRepository.initialize(getApplicationContext());
         getWindow().setStatusBarColor(getColor(R.color.page_bg));
         getWindow().setNavigationBarColor(getColor(R.color.paper));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);

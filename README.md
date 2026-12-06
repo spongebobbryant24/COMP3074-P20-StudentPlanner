@@ -1,50 +1,36 @@
-# Student Planner
+# Student Planner - COMP3074
 
-**COMP3074 – Mobile Application Development I**  
-**Group P20 | Functional Prototype**
+**Group P20 | Final Implementation**  
+**Team:** Jamshaid Mirpour and Fredy Godoy
 
-Student Planner is an Android app for keeping track of classes and homework. It has a dashboard for checking the schedule and upcoming work, a class schedule, and a homework list.
-
-The app is built with Java and XML layouts. For the functional prototype, we added a Room database so changes are saved on the device instead of being lost when the app closes.
+Student Planner is an Android app for keeping track of classes and homework. Students can manage a weekly class schedule and assignments without needing an account or internet connection.
 
 ## Features
 
-- View saved classes on the dashboard and in the class schedule.
-- Add, edit, and delete classes, including their day and start/end times.
-- Add, edit, and delete homework assignments linked to a class.
-- Mark homework as complete or incomplete.
-- Keep classes, homework, and completion status after closing and reopening the app.
-- Remove homework linked to a class when that class is deleted.
+- Dashboard highlights the next class (or the class currently in progress), the full weekly class schedule, and homework due soon.
+- Add, view, edit, and delete classes with a weekday, start time, and end time.
+- Add, view, edit, and delete homework with a due date, due time, and linked class.
+- Mark homework complete or incomplete and see overall progress.
+- Data is saved locally with Room, so it remains after the app is closed and reopened.
+- When a class is renamed, its homework continues to link to it. When a class is deleted, its linked homework is also deleted.
 
-## Running the project
+## Running the app
 
-1. Open the project folder in Android Studio (the folder containing `settings.gradle`).
-2. Let Gradle sync and install any missing SDK components if prompted.
-3. Select an Android emulator or connected device.
-4. Click **Run** to launch the app.
+1. Open the folder containing `settings.gradle` in Android Studio.
+2. Let Gradle finish syncing.
+3. Select an Android emulator or Android device and press **Run**.
+4. Add a class in **Class Schedule**, then add homework linked to that class.
 
-The project uses Android SDK 35 for compilation and supports Android 7.0 (API 24) and newer.
+The project uses Java, Android XML layouts, and the Room database. It compiles with Android SDK 35 and supports Android 7.0 (API 24) and later.
 
 ## Testing
 
-We tested the main class and homework actions in the emulator:
+The earlier Functional Prototype was tested for adding, editing, deleting, and saving classes and homework across app restarts. The final changes include a next-class preview and chronological class list; use `FINAL_TEST_CHECKLIST.md` to check these changes in the emulator before recording the final video.
 
-- Adding, editing, and deleting a class
-- Adding and editing homework
-- Marking homework as completed
-- Deleting homework
-- Closing and reopening the app to confirm that saved changes remain
-- Checking that classes added to the schedule also appear on the dashboard
+## Project files
 
-## Project structure
+- `app/src/main/java/com/comp3074/mirpour/jamshaid/studentplanner/` - activities, data models, Room access, and class scheduling logic.
+- `app/src/main/res/layout/` - XML screen layouts.
+- `app/src/main/AndroidManifest.xml` - application activities.
 
-- `app/src/main/java/com/comp3074/mirpour/jamshaid/studentplanner/` – activities, models, and database code
-- `app/src/main/res/layout/` – XML screen layouts
-- `app/src/main/res/values/` – shared resources
-- `app/src/main/AndroidManifest.xml` – application and activity settings
-
-The Room database is handled through `PlannerDatabase.java`, `PlannerDao.java`, and `PlannerRepository.java`.
-
-## Current scope
-
-This is the functional prototype for the course project. Calendar synchronization, account sign-in, and notifications are not part of this version.
+Google Calendar synchronization and reminders were listed as optional or future features in the team's design proposal; they are not included in this version.

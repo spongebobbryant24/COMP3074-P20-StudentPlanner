@@ -10,8 +10,8 @@ android {
         applicationId 'com.comp3074.mirpour.jamshaid.studentplanner'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.1-functional-room'
+        versionCode 2
+        versionName '1.2-final'
     }
 
     compileOptions {

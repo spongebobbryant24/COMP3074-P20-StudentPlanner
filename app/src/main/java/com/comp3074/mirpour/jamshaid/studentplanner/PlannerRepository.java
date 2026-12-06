@@ -1,16 +1,12 @@
 package com.comp3074.mirpour.jamshaid.studentplanner;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import androidx.room.Room;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Locale;
 
 /**
- * Functional Prototype data-access layer: Room/SQLite backed persistence.
+ * Room/SQLite backed persistence for the Student Planner.
  * Keeps the UI prototype's existing method signatures and five screens intact.
  * For this small course prototype, DAO calls run synchronously on the UI thread;
  * a production application should use an executor/async architecture.
@@ -28,28 +24,6 @@ public final class PlannerRepository {
                 .allowMainThreadQueries() // Small prototype; move queries off UI thread in production.
                 .build();
         PlannerDao databaseDao = db.plannerDao();
-        SharedPreferences prefs = appContext.getSharedPreferences("student_planner_setup", Context.MODE_PRIVATE);
-        if (!prefs.getBoolean("initial_data_added", false)) {
-            // Sample data appears on a new install, but never reappears after deletion.
-            // Preserve any existing database contents if preferences were reset separately.
-            if (databaseDao.countCourses() == 0) {
-                db.runInTransaction(() -> {
-                    int mobileId = (int) databaseDao.insertCourse(
-                            new CourseItem(0, "COMP3074", "Monday", "10:00", "11:30"));
-                    int mathId = (int) databaseDao.insertCourse(
-                            new CourseItem(0, "Math", "Tuesday", "13:00", "14:30"));
-                    int englishId = (int) databaseDao.insertCourse(
-                            new CourseItem(0, "English", "Wednesday", "09:00", "10:00"));
-                    databaseDao.insertHomework(new HomeworkItem(0, "Math Worksheet",
-                            dateAfterDays(1), "17:00", mathId, false));
-                    databaseDao.insertHomework(new HomeworkItem(0, "Essay Draft",
-                            dateAfterDays(2), "23:59", englishId, false));
-                    databaseDao.insertHomework(new HomeworkItem(0, "COMP3074 Lab",
-                            dateAfterDays(4), "23:59", mobileId, false));
-                });
-            }
-            prefs.edit().putBoolean("initial_data_added", true).apply();
-        }
         dao = databaseDao;
     }
 
@@ -58,12 +32,6 @@ public final class PlannerRepository {
             throw new IllegalStateException("PlannerRepository.initialize(context) must be called before accessing data");
         }
         return dao;
-    }
-
-    private static String dateAfterDays(int days) {
-        Calendar c = Calendar.getInstance();
-        c.add(Calendar.DAY_OF_MONTH, days);
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(c.getTime());
     }
 
     public static ArrayList<CourseItem> getCourses() {

@@ -3,6 +3,7 @@ package com.comp3074.mirpour.jamshaid.studentplanner;
 import android.os.Bundle;
 import android.widget.TextView;
 import java.util.ArrayList;
+import java.util.Calendar;
 
 public class MainActivity extends BaseActivity {
     @Override
@@ -21,7 +22,9 @@ public class MainActivity extends BaseActivity {
     }
 
     private void refreshDashboard() {
-        showSavedClasses(PlannerRepository.getCourses());
+        ArrayList<CourseItem> courses = PlannerRepository.getCourses();
+        showNextClass(courses);
+        showSavedClasses(courses);
 
         ArrayList<HomeworkItem> pending = new ArrayList<>();
         for (HomeworkItem item : PlannerRepository.getHomework()) {
@@ -34,12 +37,27 @@ public class MainActivity extends BaseActivity {
                 .setText(PlannerRepository.completedCount() + " of " + total + " homework items completed");
     }
 
+    /** The next weekly class is shown separately from the complete schedule. */
+    private void showNextClass(ArrayList<CourseItem> courses) {
+        TextView title = findViewById(R.id.nextClassTitle);
+        TextView details = findViewById(R.id.nextClassDetails);
+        WeeklySchedule.NextClass next = WeeklySchedule.findNextClass(courses, Calendar.getInstance());
+        if (next == null) {
+            title.setText("No upcoming class");
+            details.setText("Add your first class in the Class Schedule screen.");
+            return;
+        }
+        title.setText(next.course.name);
+        details.setText(next.dayLabel() + " • " + FormatUtils.displayTime(next.course.startTime)
+                + " – " + FormatUtils.displayTime(next.course.endTime));
+    }
+
     /** The Dashboard reflects every saved class, including newly added/edited classes. */
     private void showSavedClasses(ArrayList<CourseItem> courses) {
         android.widget.LinearLayout list = findViewById(R.id.dashboardScheduleList);
         list.removeAllViews();
         courses.sort((a, b) -> {
-            int byDay = Integer.compare(dayOrder(a.day), dayOrder(b.day));
+            int byDay = Integer.compare(WeeklySchedule.dayOrder(a.day), WeeklySchedule.dayOrder(b.day));
             if (byDay != 0) return byDay;
             return a.startTime.compareTo(b.startTime);
         });
@@ -81,20 +99,6 @@ public class MainActivity extends BaseActivity {
                     new android.widget.LinearLayout.LayoutParams(-1, -2);
             timeParams.topMargin = dp(5);
             list.addView(time, timeParams);
-        }
-    }
-
-    private int dayOrder(String day) {
-        if (day == null) return 8;
-        switch (day.trim().toLowerCase(java.util.Locale.ROOT)) {
-            case "monday": return 0;
-            case "tuesday": return 1;
-            case "wednesday": return 2;
-            case "thursday": return 3;
-            case "friday": return 4;
-            case "saturday": return 5;
-            case "sunday": return 6;
-            default: return 7;
         }
     }
 

@@ -32,7 +32,12 @@ public class ClassScheduleActivity extends BaseActivity {
     private void showCourses() {
         LinearLayout container = findViewById(R.id.classListContainer);
         container.removeAllViews();
-        if (PlannerRepository.getCourses().isEmpty()) {
+        java.util.ArrayList<CourseItem> courses = PlannerRepository.getCourses();
+        courses.sort((a, b) -> {
+            int order = Integer.compare(WeeklySchedule.dayOrder(a.day), WeeklySchedule.dayOrder(b.day));
+            return order != 0 ? order : a.startTime.compareTo(b.startTime);
+        });
+        if (courses.isEmpty()) {
             TextView message = new TextView(this);
             message.setText("No classes saved yet. Tap Add Class to get started.");
             message.setTextColor(getColor(R.color.muted));
@@ -40,7 +45,7 @@ public class ClassScheduleActivity extends BaseActivity {
             message.setPadding(dp(12), dp(12), dp(12), dp(12));
             container.addView(message);
         }
-        for (CourseItem course : PlannerRepository.getCourses()) {
+        for (CourseItem course : courses) {
             View row = LayoutInflater.from(this).inflate(R.layout.item_course, container, false);
             ((TextView) row.findViewById(R.id.courseRowTitle)).setText(course.name);
             String when = course.day + " • " + FormatUtils.displayTime(course.startTime)

@@ -35,9 +35,12 @@ public class HomeworkActivity extends BaseActivity {
     private void showHomework() {
         LinearLayout container = findViewById(R.id.homeworkListContainer);
         container.removeAllViews();
+
         ArrayList<HomeworkItem> items = PlannerRepository.getHomework();
         ((TextView) findViewById(R.id.homeworkSummary)).setText(
-                PlannerRepository.completedCount() + " of " + items.size() + " completed • Tap an item to edit");
+                PlannerRepository.completedCount() + " of " + items.size()
+                        + " completed • Tap an item to edit");
+
         if (items.isEmpty()) {
             TextView message = new TextView(this);
             message.setText("No homework yet. Add a class first, then add an assignment.");
@@ -46,27 +49,44 @@ public class HomeworkActivity extends BaseActivity {
             message.setPadding(dp(12), dp(12), dp(12), dp(12));
             container.addView(message);
         }
+
         for (HomeworkItem item : items) {
             View row = LayoutInflater.from(this).inflate(R.layout.item_homework, container, false);
             TextView title = row.findViewById(R.id.homeworkRowTitle);
             TextView meta = row.findViewById(R.id.homeworkRowMeta);
             CheckBox check = row.findViewById(R.id.homeworkRowCheck);
+
             title.setText(item.title);
-            meta.setText(PlannerRepository.className(item.courseId) + " • Due "
-                    + FormatUtils.displayDate(item.dueDate) + ", " + FormatUtils.displayTime(item.dueTime));
+            String details = PlannerRepository.className(item.courseId) + " • Due "
+                    + FormatUtils.displayDate(item.dueDate) + ", "
+                    + FormatUtils.displayTime(item.dueTime);
+
+            showDueStatus(meta, details, item, item.completed);
             check.setChecked(item.completed);
             setStrikeThrough(title, item.completed);
+
             check.setOnCheckedChangeListener((button, completed) -> {
                 PlannerRepository.markCompleted(item.id, completed);
                 setStrikeThrough(title, completed);
+                showDueStatus(meta, details, item, completed);
+
                 ((TextView) findViewById(R.id.homeworkSummary)).setText(
                         PlannerRepository.completedCount() + " of " + PlannerRepository.getHomework().size()
                                 + " completed • Tap an item to edit");
             });
+
             row.findViewById(R.id.homeworkRowClickArea).setOnClickListener(v -> openEditor(item.id));
             row.findViewById(R.id.homeworkRowEdit).setOnClickListener(v -> openEditor(item.id));
             container.addView(row);
         }
+    }
+
+    private void showDueStatus(TextView meta, String details, HomeworkItem item, boolean completed) {
+        boolean overdue = !completed && FormatUtils.isPastDeadline(
+                item.dueDate, item.dueTime, System.currentTimeMillis());
+
+        meta.setText(overdue ? getString(R.string.overdue_homework_details, details) : details);
+        meta.setTextColor(getColor(overdue ? R.color.red : R.color.muted));
     }
 
     private void setStrikeThrough(TextView text, boolean done) {

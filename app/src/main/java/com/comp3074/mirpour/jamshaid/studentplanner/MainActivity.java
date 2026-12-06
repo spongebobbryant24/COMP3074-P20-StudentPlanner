@@ -30,6 +30,7 @@ public class MainActivity extends BaseActivity {
         for (HomeworkItem item : PlannerRepository.getHomework()) {
             if (!item.completed) pending.add(item);
         }
+
         setHomeworkPreview(R.id.homeworkOneName, R.id.homeworkOneDue, pending, 0);
         setHomeworkPreview(R.id.homeworkTwoName, R.id.homeworkTwoDue, pending, 1);
         int total = PlannerRepository.getHomework().size();
@@ -42,11 +43,13 @@ public class MainActivity extends BaseActivity {
         TextView title = findViewById(R.id.nextClassTitle);
         TextView details = findViewById(R.id.nextClassDetails);
         WeeklySchedule.NextClass next = WeeklySchedule.findNextClass(courses, Calendar.getInstance());
+
         if (next == null) {
             title.setText("No upcoming class");
             details.setText("Add your first class in the Class Schedule screen.");
             return;
         }
+
         title.setText(next.course.name);
         details.setText(next.dayLabel() + " • " + FormatUtils.displayTime(next.course.startTime)
                 + " – " + FormatUtils.displayTime(next.course.endTime));
@@ -102,18 +105,29 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    private void setHomeworkPreview(int titleId, int dueId, ArrayList<HomeworkItem> pending, int index) {
+    private void setHomeworkPreview(int titleId, int dueId,
+                                    ArrayList<HomeworkItem> pending, int index) {
         TextView title = findViewById(titleId);
         TextView due = findViewById(dueId);
+
         if (index >= pending.size()) {
             title.setText(index == 0 ? "You're all caught up!" : "No other pending homework");
             due.setText(index == 0 ? "Add homework or mark items as complete." : "");
-        } else {
-            HomeworkItem item = pending.get(index);
-            title.setText(item.title);
-            due.setText(PlannerRepository.className(item.courseId) + " • Due "
-                    + FormatUtils.displayDate(item.dueDate) + " at "
-                    + FormatUtils.displayTime(item.dueTime));
+            due.setTextColor(getColor(R.color.muted));
+            return;
         }
+
+        HomeworkItem item = pending.get(index);
+        title.setText(item.title);
+
+        String details = PlannerRepository.className(item.courseId) + " • Due "
+                + FormatUtils.displayDate(item.dueDate) + " at "
+                + FormatUtils.displayTime(item.dueTime);
+
+        boolean overdue = FormatUtils.isPastDeadline(
+                item.dueDate, item.dueTime, System.currentTimeMillis());
+
+        due.setText(overdue ? getString(R.string.overdue_homework_details, details) : details);
+        due.setTextColor(getColor(overdue ? R.color.red : R.color.muted));
     }
 }

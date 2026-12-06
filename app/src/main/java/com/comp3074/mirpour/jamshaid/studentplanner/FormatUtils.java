@@ -1,12 +1,24 @@
 package com.comp3074.mirpour.jamshaid.studentplanner;
 
-import java.text.ParseException;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 public final class FormatUtils {
     private FormatUtils() { }
+
+    static boolean isPastDeadline(String date, String time, long nowMillis) {
+        String deadline = date + " " + time;
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+        format.setLenient(false);
+
+        ParsePosition position = new ParsePosition(0);
+        Date parsed = format.parse(deadline, position);
+
+        return parsed != null && position.getIndex() == deadline.length()
+                && parsed.getTime() < nowMillis;
+    }
 
     public static String displayDate(String iso) {
         try {
